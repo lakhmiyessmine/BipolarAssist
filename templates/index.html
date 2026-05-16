@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BipolarAssist - Clinical Decision Support System for bipolar disorder screening">
+  <title>BipolarAssist — Clinical Decision Support System</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-content">
+    <div class="logo-area">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      </div>
+      <h1 class="app-title">BipolarAssist</h1>
+    </div>
+    <p class="app-subtitle">Clinical Decision Support System</p>
+  </div>
+</header>
+
+<!-- PROGRESS BAR -->
+<div class="progress-container">
+  <div class="progress-steps">
+    <div class="progress-fill" id="progressFill"></div>
+    <div class="step-indicator active" data-step="1">
+      <div class="step-circle">1</div>
+      <div class="step-label">Patient Info</div>
+    </div>
+    <div class="step-indicator" data-step="2">
+      <div class="step-circle">2</div>
+      <div class="step-label">MDQ Screen</div>
+    </div>
+    <div class="step-indicator" data-step="3">
+      <div class="step-circle">3</div>
+      <div class="step-label">Depressive</div>
+    </div>
+    <div class="step-indicator" data-step="4">
+      <div class="step-circle">4</div>
+      <div class="step-label">Manic</div>
+    </div>
+    <div class="step-indicator" data-step="5">
+      <div class="step-circle">5</div>
+      <div class="step-label">Results</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-container">
+
+  <!-- STEP 1: Patient Info -->
+  <div class="step-panel active" id="step1">
+    <h2 class="step-title">
+      <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      Patient Information
+    </h2>
+    <p class="step-desc">Enter patient demographics and family history.</p>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Patient ID <span class="required">*</span></label>
+        <input type="text" class="form-input" id="patientId" placeholder="e.g. PAT-001">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Assessment Date</label>
+        <input type="date" class="form-input" id="assessmentDate">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Patient Age <span class="required">*</span></label>
+        <input type="number" class="form-input" id="patientAge" min="10" max="120" placeholder="e.g. 35">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Gender <span class="required">*</span></label>
+        <select class="form-select" id="gender">
+          <option value="">Select…</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Family History of Bipolar Disorder <span class="required">*</span></label>
+      <select class="form-select" id="familyHistory">
+        <option value="">Select…</option>
+        <option value="yes_first">Yes — First-degree relative</option>
+        <option value="yes_second">Yes — Second-degree relative</option>
+        <option value="no">No</option>
+        <option value="unknown">Unknown</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <span></span>
+      <button class="btn btn-primary" onclick="goToStep(2)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: MDQ -->
+  <div class="step-panel" id="step2">
+    <h2 class="step-title">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+      MDQ Screening
+    </h2>
+    <p class="step-desc">Mood Disorder Questionnaire (Hirschfeld et al., 2000)</p>
+    <div class="mdq-counter">MDQ Score: <span id="mdqScoreDisplay">0</span> / 13</div>
+    <ol class="mdq-list" id="mdqList"></ol>
+    <div class="form-group" style="margin-top:20px">
+      <label class="form-label">Did several of these ever happen during the same period of time?</label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="mdqSamePeriod" value="true"><span class="radio-label">Yes</span></label>
+        <label class="radio-option"><input type="radio" name="mdqSamePeriod" value="false"><span class="radio-label">No</span></label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">How much of a problem did any of these cause?</label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="mdqProblem" value="0"><span class="radio-label">No problem</span></label>
+        <label class="radio-option"><input type="radio" name="mdqProblem" value="1"><span class="radio-label">Minor</span></label>
+        <label class="radio-option"><input type="radio" name="mdqProblem" value="2"><span class="radio-label">Moderate</span></label>
+        <label class="radio-option"><input type="radio" name="mdqProblem" value="3"><span class="radio-label">Serious</span></label>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goToStep(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goToStep(3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Depressive Symptoms -->
+  <div class="step-panel" id="step3">
+    <h2 class="step-title">
+      <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm-3.5-6c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zm7 0c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zm-8.12 2.62l1.46-1.46A4.98 4.98 0 0112 17a4.98 4.98 0 013.16-2.84l1.46 1.46A6.96 6.96 0 0012 19a6.96 6.96 0 00-4.62-2.38z"/></svg>
+      Depressive Symptoms
+    </h2>
+    <p class="step-desc">Assess current depressive symptomatology.</p>
+
+    <div class="form-group">
+      <label class="form-label">Mood Swing Severity</label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="moodSwing" value="no"><span class="radio-label">None</span></label>
+        <label class="radio-option"><input type="radio" name="moodSwing" value="mild"><span class="radio-label">Mild</span></label>
+        <label class="radio-option"><input type="radio" name="moodSwing" value="moderate"><span class="radio-label">Moderate</span></label>
+        <label class="radio-option"><input type="radio" name="moodSwing" value="yes"><span class="radio-label">Severe</span></label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Sadness / Anhedonia</label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="sadness" value="seldom"><span class="radio-label">Seldom</span></label>
+        <label class="radio-option"><input type="radio" name="sadness" value="sometimes"><span class="radio-label">Sometimes</span></label>
+        <label class="radio-option"><input type="radio" name="sadness" value="usually"><span class="radio-label">Usually</span></label>
+        <label class="radio-option"><input type="radio" name="sadness" value="always"><span class="radio-label">Always</span></label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Social / Occupational Impact</label>
+      <div class="slider-value" id="socialImpactValue">5</div>
+      <div class="slider-container">
+        <input type="range" class="slider-track" id="socialImpact" min="0" max="10" value="5">
+        <div class="slider-labels"><span>0 — None</span><span>10 — Severe</span></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Suicidal Ideation</label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="suicidal" value="no"><span class="radio-label">No</span></label>
+        <label class="radio-option"><input type="radio" name="suicidal" value="passive"><span class="radio-label">Passive ideation</span></label>
+        <label class="radio-option"><input type="radio" name="suicidal" value="yes"><span class="radio-label">Active ideation</span></label>
+        <label class="radio-option"><input type="radio" name="suicidal" value="attempt"><span class="radio-label">Previous attempt</span></label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Concentration</label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="concentration" value="normal"><span class="radio-label">Normal</span></label>
+        <label class="radio-option"><input type="radio" name="concentration" value="mild"><span class="radio-label">Mild</span></label>
+        <label class="radio-option"><input type="radio" name="concentration" value="moderate"><span class="radio-label">Moderate</span></label>
+        <label class="radio-option"><input type="radio" name="concentration" value="low"><span class="radio-label">Severe</span></label>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goToStep(2)">← Back</button>
+      <button class="btn btn-primary" onclick="goToStep(4)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Manic Symptoms -->
+  <div class="step-panel" id="step4">
+    <h2 class="step-title">
+      <svg viewBox="0 0 24 24"><path d="M7 18h2V6H7v12zm4-12v12h2V6h-2zm4 0v12h2V6h-2z"/></svg>
+      Manic Symptoms
+    </h2>
+    <p class="step-desc">Evaluate current manic / hypomanic features.</p>
+
+    <div class="form-group">
+      <label class="form-label">Energy / Sleep Changes (Fatigue)</label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="fatigue" value="no"><span class="radio-label">No</span></label>
+        <label class="radio-option"><input type="radio" name="fatigue" value="sometimes"><span class="radio-label">Sometimes</span></label>
+        <label class="radio-option"><input type="radio" name="fatigue" value="yes"><span class="radio-label">Yes</span></label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Euphoria / Grandiosity</label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="euphoria" value="no"><span class="radio-label">No</span></label>
+        <label class="radio-option"><input type="radio" name="euphoria" value="low"><span class="radio-label">Low</span></label>
+        <label class="radio-option"><input type="radio" name="euphoria" value="high"><span class="radio-label">High</span></label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Racing Thoughts</label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="racingThoughts" value="no"><span class="radio-label">No</span></label>
+        <label class="radio-option"><input type="radio" name="racingThoughts" value="mild"><span class="radio-label">Mild</span></label>
+        <label class="radio-option"><input type="radio" name="racingThoughts" value="yes"><span class="radio-label">Yes</span></label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Impulsive Behavior</label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="impulsive" value="0"><span class="radio-label">None</span></label>
+        <label class="radio-option"><input type="radio" name="impulsive" value="1"><span class="radio-label">Moderate</span></label>
+        <label class="radio-option"><input type="radio" name="impulsive" value="2"><span class="radio-label">Severe</span></label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Aggressive Response</label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="aggressive" value="no"><span class="radio-label">No</span></label>
+        <label class="radio-option"><input type="radio" name="aggressive" value="mild"><span class="radio-label">Mild</span></label>
+        <label class="radio-option"><input type="radio" name="aggressive" value="yes"><span class="radio-label">Yes</span></label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Overthinking / Rumination</label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="overthinking" value="no"><span class="radio-label">No</span></label>
+        <label class="radio-option"><input type="radio" name="overthinking" value="sometimes"><span class="radio-label">Sometimes</span></label>
+        <label class="radio-option"><input type="radio" name="overthinking" value="yes"><span class="radio-label">Yes</span></label>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goToStep(3)">← Back</button>
+      <button class="btn btn-primary" onclick="submitAssessment()">Submit Assessment →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: Results -->
+  <div class="step-panel" id="step5">
+    <h2 class="step-title">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+      Assessment Results
+    </h2>
+    <p class="step-desc">AI-assisted clinical decision support output.</p>
+
+    <div class="result-header">
+      <div class="risk-badge" id="riskBadge">—</div>
+    </div>
+
+    <!-- Gauge -->
+    <div class="gauge-container">
+      <svg class="gauge-svg" viewBox="0 0 220 130">
+        <path class="gauge-bg" d="M 20 120 A 90 90 0 0 1 200 120" />
+        <path class="gauge-fill" id="gaugeFill" d="M 20 120 A 90 90 0 0 1 200 120" />
+      </svg>
+      <div class="gauge-percent" id="gaugePercent">0%</div>
+    </div>
+    <div class="gauge-label">Bipolar Disorder Probability</div>
+
+    <!-- Feature importance chart -->
+    <div class="chart-section">
+      <div class="chart-title">Key Feature Contributions</div>
+      <div id="featureChart"></div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="reco-section" id="recoSection"></div>
+
+    <!-- Suicide alert -->
+    <div class="suicide-alert" id="suicideAlert">
+      <div class="suicide-alert-title">⚠ Suicidality Alert</div>
+      <p>This patient has reported suicidal ideation or a previous attempt. <strong>Immediate safety assessment and intervention is recommended.</strong> Consider referral to crisis services and ensure a safety plan is in place.</p>
+    </div>
+
+    <!-- Actions -->
+    <div class="print-row">
+      <button class="btn btn-secondary" onclick="window.print()">🖨 Print Report</button>
+      <button class="btn btn-success" onclick="resetAssessment()">+ New Assessment</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
